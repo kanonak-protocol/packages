@@ -419,6 +419,8 @@ Quantile:
 
 NormalDistributionShape:
   type: sh.NodeShape
+  label: Normal Distribution Shape
+  comment: A normal distribution states one mean and one standard deviation above zero.
   sh.targetClass: NormalDistribution
   sh.property:
     - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
@@ -426,6 +428,8 @@ NormalDistributionShape:
 
 LogNormalDistributionShape:
   type: sh.NodeShape
+  label: Log-Normal Distribution Shape
+  comment: A log-normal distribution states one mean and one standard deviation, each above zero.
   sh.targetClass: LogNormalDistribution
   sh.property:
     - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
@@ -433,6 +437,8 @@ LogNormalDistributionShape:
 
 BetaDistributionShape:
   type: sh.NodeShape
+  label: Beta Distribution Shape
+  comment: A Beta distribution states one alpha and one beta, each above zero.
   sh.targetClass: BetaDistribution
   sh.property:
     - { sh.path: alpha, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
@@ -440,6 +446,8 @@ BetaDistributionShape:
 
 ThreePointDistributionShape:
   type: sh.NodeShape
+  label: Three-Point Distribution Shape
+  comment: A three-point distribution states one minimum, mode and maximum, its minimum below its maximum and its mode between them.
   sh.targetClass: ThreePointDistribution
   sh.message: A distribution's minimum must be below its maximum, with its mode from its minimum to its maximum.
   sh.property:
@@ -461,6 +469,8 @@ ThreePointDistributionShape:
 
 UniformDistributionShape:
   type: sh.NodeShape
+  label: Uniform Distribution Shape
+  comment: A uniform distribution states one minimum and one maximum, its minimum below its maximum.
   sh.targetClass: UniformDistribution
   sh.message: A uniform distribution's minimum must be below its maximum.
   sh.property:
@@ -473,12 +483,16 @@ UniformDistributionShape:
 
 BernoulliDistributionShape:
   type: sh.NodeShape
+  label: Bernoulli Distribution Shape
+  comment: A Bernoulli distribution states one probability, from 0 to 1.
   sh.targetClass: BernoulliDistribution
   sh.property:
     - { sh.path: probability, sh.minCount: 1, sh.maxCount: 1, sh.minInclusive: 0, sh.maxInclusive: 1, sh.datatype: xsd.decimal }
 
 IntervalShape:
   type: sh.NodeShape
+  label: Interval Shape
+  comment: An interval states one lower and one upper bound, the lower at most the upper, and one probability level between 0 and 1.
   sh.targetClass: Interval
   sh.message: An interval's lower bound must be at most its upper bound.
   sh.property:
@@ -493,6 +507,8 @@ IntervalShape:
 
 StatisticShape:
   type: sh.NodeShape
+  label: Statistic Shape
+  comment: A statistic states one value, and at most one sample size of at least 1.
   sh.targetClass: Statistic
   sh.property:
     - { sh.path: value, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
@@ -500,18 +516,24 @@ StatisticShape:
 
 StandardDeviationShape:
   type: sh.NodeShape
+  label: Standard Deviation Shape
+  comment: A standard deviation is never negative.
   sh.targetClass: StandardDeviation
   sh.property:
     - { sh.path: value, sh.minInclusive: 0 }
 
 QuantileShape:
   type: sh.NodeShape
+  label: Quantile Shape
+  comment: A quantile states one probability level between 0 and 1.
   sh.targetClass: Quantile
   sh.property:
     - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1, sh.datatype: xsd.decimal }
 
 UncertaintyFormShape:
   type: sh.NodeShape
+  label: Uncertainty Form Shape
+  comment: A value states its form, never Uncertainty itself.
   sh.targetClass: Uncertainty
   sh.message: An uncertainty states its form, a distribution, an interval or a statistic, never Uncertainty itself.
   shx.expression:
@@ -523,6 +545,8 @@ UncertaintyFormShape:
 
 DistributionFamilyShape:
   type: sh.NodeShape
+  label: Distribution Family Shape
+  comment: A distribution states its family, never Distribution itself.
   sh.targetClass: Distribution
   sh.message: A distribution states its family, never Distribution itself.
   shx.expression:
@@ -534,6 +558,8 @@ DistributionFamilyShape:
 
 ThreePointDistributionFamilyShape:
   type: sh.NodeShape
+  label: Three-Point Distribution Family Shape
+  comment: A three-point distribution states its family, never ThreePointDistribution itself.
   sh.targetClass: ThreePointDistribution
   sh.message: A three-point distribution states its family, triangular or PERT, never ThreePointDistribution itself.
   shx.expression:
@@ -545,6 +571,8 @@ ThreePointDistributionFamilyShape:
 
 IntervalKindShape:
   type: sh.NodeShape
+  label: Interval Kind Shape
+  comment: An interval states its kind, never Interval itself.
   sh.targetClass: Interval
   sh.message: An interval states its kind, credible, confidence, prediction or coverage, never Interval itself.
   shx.expression:
@@ -556,6 +584,8 @@ IntervalKindShape:
 
 StatisticKindShape:
   type: sh.NodeShape
+  label: Statistic Kind Shape
+  comment: A statistic states which it is, never Statistic itself.
   sh.targetClass: Statistic
   sh.message: A statistic states which it is, a mean, a mode, a standard deviation or a quantile, never Statistic itself.
   shx.expression:

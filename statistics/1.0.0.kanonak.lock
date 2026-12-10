@@ -77,7 +77,7 @@ packages:
   kanonak.org/statistics:
     version: 1.0.0
     resolved: https://kanonak.org/statistics/1.0.0.kan.yml
-    integrity: sha256:266a74dfc2f2b31fbf75344060c144d85869698a4d71ec4aa05d36fc0026db89
+    integrity: sha256:e7091d4a21b656ea2a3e714cf78616fdd2eb69b76374c27ab014bb48298a367b
     dependencies:
       kanonak.org/core-kanonak: 2.4.0
       kanonak.org/core-owl: 2.4.0
