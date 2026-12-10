@@ -193,19 +193,28 @@ beta:
   domain: BetaDistribution
   range: xsd.decimal
 
-TriangularDistribution:
+ThreePointDistribution:
   type: rdfs.Class
   subClassOf: Distribution
+  label: Three-Point Distribution
+  comment: >-
+    Abstract base for a distribution given by a minimum, a mode and a maximum,
+    as a three-point estimate states it. The minimum and maximum are its
+    support, the least and greatest values it allows, never an interval's
+    bounds.
+
+TriangularDistribution:
+  type: rdfs.Class
+  subClassOf: ThreePointDistribution
   label: Triangular Distribution
   comment: >-
     A distribution whose density rises in a straight line from its minimum
-    to its mode and falls in a straight line to its maximum. The minimum and
-    maximum are its support, the least and greatest values it allows, never
-    an interval's bounds. Its mean is (minimum + mode + maximum) / 3.
+    to its mode and falls in a straight line to its maximum. Its mean is
+    (minimum + mode + maximum) / 3.
 
 PertDistribution:
   type: rdfs.Class
-  subClassOf: Distribution
+  subClassOf: ThreePointDistribution
   label: PERT Distribution
   comment: >-
     The Beta-PERT distribution: a Beta distribution stretched over its
@@ -229,21 +238,21 @@ minimum:
   type: owl.DatatypeProperty
   label: Minimum
   comment: The least value the distribution allows, the lower end of its support.
-  domain: [ TriangularDistribution, PertDistribution, UniformDistribution ]
+  domain: [ ThreePointDistribution, UniformDistribution ]
   range: xsd.decimal
 
 maximum:
   type: owl.DatatypeProperty
   label: Maximum
   comment: The greatest value the distribution allows, the upper end of its support.
-  domain: [ TriangularDistribution, PertDistribution, UniformDistribution ]
+  domain: [ ThreePointDistribution, UniformDistribution ]
   range: xsd.decimal
 
 mode:
   type: owl.DatatypeProperty
   label: Mode
   comment: The distribution's most likely value, where its density peaks. From its minimum to its maximum.
-  domain: [ TriangularDistribution, PertDistribution ]
+  domain: ThreePointDistribution
   range: xsd.decimal
 
 BernoulliDistribution:
@@ -412,31 +421,31 @@ NormalDistributionShape:
   type: sh.NodeShape
   sh.targetClass: NormalDistribution
   sh.property:
-    - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: standardDeviation, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+    - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: standardDeviation, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
 
 LogNormalDistributionShape:
   type: sh.NodeShape
   sh.targetClass: LogNormalDistribution
   sh.property:
-    - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
-    - { sh.path: standardDeviation, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+    - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
+    - { sh.path: standardDeviation, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
 
 BetaDistributionShape:
   type: sh.NodeShape
   sh.targetClass: BetaDistribution
   sh.property:
-    - { sh.path: alpha, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
-    - { sh.path: beta, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+    - { sh.path: alpha, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
+    - { sh.path: beta, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.datatype: xsd.decimal }
 
 ThreePointDistributionShape:
   type: sh.NodeShape
-  sh.targetClass: [ TriangularDistribution, PertDistribution ]
+  sh.targetClass: ThreePointDistribution
   sh.message: A distribution's minimum must be below its maximum, with its mode from its minimum to its maximum.
   sh.property:
-    - { sh.path: minimum, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: mode, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: maximum, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: minimum, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: mode, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: maximum, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
   shx.expression:
     type: tx.And
     tx.operands:
@@ -455,8 +464,8 @@ UniformDistributionShape:
   sh.targetClass: UniformDistribution
   sh.message: A uniform distribution's minimum must be below its maximum.
   sh.property:
-    - { sh.path: minimum, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: maximum, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: minimum, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: maximum, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
   shx.expression:
     type: tx.LessThan
     tx.compareLeft: { type: tx.PropertyRead, tx.readProp: minimum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
@@ -466,17 +475,17 @@ BernoulliDistributionShape:
   type: sh.NodeShape
   sh.targetClass: BernoulliDistribution
   sh.property:
-    - { sh.path: probability, sh.minCount: 1, sh.maxCount: 1, sh.minInclusive: 0, sh.maxInclusive: 1 }
+    - { sh.path: probability, sh.minCount: 1, sh.maxCount: 1, sh.minInclusive: 0, sh.maxInclusive: 1, sh.datatype: xsd.decimal }
 
 IntervalShape:
   type: sh.NodeShape
   sh.targetClass: Interval
   sh.message: An interval's lower bound must be at most its upper bound.
   sh.property:
-    - { sh.path: lowerBound, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: upperBound, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1 }
-    - { sh.path: sampleSize, sh.maxCount: 1 }
+    - { sh.path: lowerBound, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: upperBound, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1, sh.datatype: xsd.decimal }
+    - { sh.path: sampleSize, sh.maxCount: 1, sh.minInclusive: 1, sh.datatype: xsd.positiveInteger }
   shx.expression:
     type: tx.LessThanOrEqual
     tx.compareLeft: { type: tx.PropertyRead, tx.readProp: lowerBound, tx.readSource: { type: tx.VarRef, tx.varName: input } }
@@ -486,8 +495,8 @@ StatisticShape:
   type: sh.NodeShape
   sh.targetClass: Statistic
   sh.property:
-    - { sh.path: value, sh.minCount: 1, sh.maxCount: 1 }
-    - { sh.path: sampleSize, sh.maxCount: 1 }
+    - { sh.path: value, sh.minCount: 1, sh.maxCount: 1, sh.datatype: xsd.decimal }
+    - { sh.path: sampleSize, sh.maxCount: 1, sh.minInclusive: 1, sh.datatype: xsd.positiveInteger }
 
 StandardDeviationShape:
   type: sh.NodeShape
@@ -499,4 +508,4 @@ QuantileShape:
   type: sh.NodeShape
   sh.targetClass: Quantile
   sh.property:
-    - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1 }
+    - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1, sh.datatype: xsd.decimal }
