@@ -509,3 +509,58 @@ QuantileShape:
   sh.targetClass: Quantile
   sh.property:
     - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1, sh.datatype: xsd.decimal }
+
+UncertaintyFormShape:
+  type: sh.NodeShape
+  sh.targetClass: Uncertainty
+  sh.message: An uncertainty states its form, a distribution, an interval or a statistic, never Uncertainty itself.
+  shx.expression:
+    type: tx.Not
+    tx.operand:
+      type: tx.Contains
+      tx.haystack: { type: tx.PropertyRead, tx.readProp: rdfs.type, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      tx.needle: { type: tx.UriLiteral, tx.refTo: Uncertainty }
+
+DistributionFamilyShape:
+  type: sh.NodeShape
+  sh.targetClass: Distribution
+  sh.message: A distribution states its family, never Distribution itself.
+  shx.expression:
+    type: tx.Not
+    tx.operand:
+      type: tx.Contains
+      tx.haystack: { type: tx.PropertyRead, tx.readProp: rdfs.type, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      tx.needle: { type: tx.UriLiteral, tx.refTo: Distribution }
+
+ThreePointDistributionFamilyShape:
+  type: sh.NodeShape
+  sh.targetClass: ThreePointDistribution
+  sh.message: A three-point distribution states its family, triangular or PERT, never ThreePointDistribution itself.
+  shx.expression:
+    type: tx.Not
+    tx.operand:
+      type: tx.Contains
+      tx.haystack: { type: tx.PropertyRead, tx.readProp: rdfs.type, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      tx.needle: { type: tx.UriLiteral, tx.refTo: ThreePointDistribution }
+
+IntervalKindShape:
+  type: sh.NodeShape
+  sh.targetClass: Interval
+  sh.message: An interval states its kind, credible, confidence, prediction or coverage, never Interval itself.
+  shx.expression:
+    type: tx.Not
+    tx.operand:
+      type: tx.Contains
+      tx.haystack: { type: tx.PropertyRead, tx.readProp: rdfs.type, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      tx.needle: { type: tx.UriLiteral, tx.refTo: Interval }
+
+StatisticKindShape:
+  type: sh.NodeShape
+  sh.targetClass: Statistic
+  sh.message: A statistic states which it is, a mean, a mode, a standard deviation or a quantile, never Statistic itself.
+  shx.expression:
+    type: tx.Not
+    tx.operand:
+      type: tx.Contains
+      tx.haystack: { type: tx.PropertyRead, tx.readProp: rdfs.type, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      tx.needle: { type: tx.UriLiteral, tx.refTo: Statistic }
