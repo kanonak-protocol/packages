@@ -1,0 +1,502 @@
+statistics:
+  type: Package
+  publisher: kanonak.org
+  version: 1.0.0
+  label: Statistics
+  comment: >-
+    How uncertain a numeric quantity is, stated as data: a probability
+    distribution by its family's own parameters, an interval with the
+    probability it holds and what kind of interval it is, or a statistic such
+    as a mean or a quantile at a stated level. A package declares a property
+    whose range is Uncertainty, or one of its subclasses, and each value says
+    what is known of the quantity in one of these forms.
+  prose.documentation: >-
+    Every form here is an [[Uncertainty]], so one property can hold whichever
+    form its author has, and several of them where several are known:
+
+
+    - A [[Distribution]] states the whole of it, as one family with that
+    family's own parameters: [[NormalDistribution]], [[LogNormalDistribution]],
+    [[BetaDistribution]], [[TriangularDistribution]], [[PertDistribution]],
+    [[UniformDistribution]], and [[BernoulliDistribution]] for the probability
+    that an event occurs.
+
+    - An [[Interval]] states two bounds and the probability its kind gives
+    them: a [[CredibleInterval]], a [[ConfidenceInterval]], a
+    [[PredictionInterval]] or a [[CoverageInterval]].
+
+    - A [[Statistic]] states one number: a [[Mean]], a [[Mode]], a
+    [[StandardDeviation]], or a [[Quantile]] at a stated level. Several
+    quantiles of one quantity, as forecasts are exchanged and scored, are
+    several values of the property that holds them.
+
+
+    **Each family is stated by its own parameters only.** A Beta distribution
+    is its [[alpha]] and [[beta]], and its mean and spread follow from them,
+    so they are never stated beside them, where the two could disagree. An
+    author who thinks of a value as "about 0.8, give or take" states that as
+    an interval or as quantiles, which is what was actually judged.
+
+
+    **An interval states its level and its kind,** since a 90% credible
+    interval and a 95% confidence interval are different claims about the
+    same two numbers. A one-sided bound is a [[Quantile]]: "at least 5, with
+    95% probability" is the quantile at 0.05.
+
+
+    **A statistic computed from a sample states the sample's
+    [[sampleSize]];** one without it describes a distribution, such as a
+    model's or a belief's.
+
+
+    The concepts are adopted, not invented. UncertML separates distributions,
+    statistics and samples, and states an interval's level. ProbOnto names
+    each parameterization of a family apart, since the same two numbers mean
+    different distributions under different ones. The VIM and the GUM define
+    a coverage interval and its probability, and keep it apart from a
+    confidence interval. STATO and FHIR keep a distribution's statistic apart
+    from a sample's. The forecast hubs exchange quantiles at stated levels,
+    which the quantile and interval scores read.
+  prov.informedBy:
+    - label: UncertML 2.0 — Uncertainty Markup Language
+      prov.sourceUrl: https://cordis.europa.eu/docs/projects/cnect/8/248488/080/deliverables/001-Ares20111248470UncertWebD82.pdf
+    - label: ProbOnto — ontology and knowledge base of probability distributions
+      prov.sourceUrl: https://pmc.ncbi.nlm.nih.gov/articles/PMC5013898/
+    - label: JCGM 200 (VIM) — International vocabulary of metrology
+      prov.sourceUrl: https://jcgm.bipm.org/vim/en/2.36.html
+    - label: JCGM 100 (GUM) — Evaluation of measurement data, guide to the expression of uncertainty in measurement
+      prov.sourceUrl: https://www.bipm.org/en/committees/jc/jcgm/publications
+    - label: STATO — the statistical methods ontology
+      prov.sourceUrl: https://github.com/ISA-tools/stato
+    - label: HL7 FHIR R5 — Evidence.statistic
+      prov.sourceUrl: https://hl7.org/fhir/R5/evidence-definitions.html
+    - label: The hubverse — model output formats for forecast hubs
+      prov.sourceUrl: https://docs.hubverse.io/en/latest/user-guide/model-output.html
+  imports:
+    - publisher: kanonak.org
+      packages:
+        - package: core-kanonak
+          match: ^
+          version: 2.4.0
+        - package: core-rdf
+          match: ^
+          version: 1.2.0
+          alias: rdfs
+        - package: core-owl
+          match: ^
+          version: 2.4.0
+          alias: owl
+        - package: core-xsd
+          match: ^
+          version: 1.3.0
+          alias: xsd
+        - package: core-shacl
+          match: ^
+          version: 1.9.0
+          alias: sh
+        - package: core-prose
+          match: ^
+          version: 1.4.0
+          alias: prose
+        - package: provenance
+          match: ^
+          version: 1.2.0
+          alias: prov
+        - package: transformations
+          match: ^
+          version: 3.24.0
+          alias: tx
+        - package: shacl-expressions
+          match: ^
+          version: 1.0.0
+          alias: shx
+
+# =============================================================================
+# UNCERTAINTY
+# =============================================================================
+
+Uncertainty:
+  type: rdfs.Class
+  label: Uncertainty
+  comment: >-
+    Abstract base for what is known of an uncertain numeric quantity: a
+    distribution, an interval or a statistic. A value always states one of
+    its subclasses. Adopted from UncertML's AbstractUncertainty.
+
+# =============================================================================
+# DISTRIBUTIONS — each family by its own parameters only
+# =============================================================================
+
+Distribution:
+  type: rdfs.Class
+  subClassOf: Uncertainty
+  label: Distribution
+  comment: >-
+    Abstract base for a probability distribution of the quantity, stated as
+    one family by that family's own parameters. What follows from them, such
+    as a Beta distribution's mean, is never stated beside them.
+
+NormalDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: Normal Distribution
+  comment: >-
+    The Gaussian distribution over the real numbers, given by its mean and
+    standard deviation.
+
+LogNormalDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: Log-Normal Distribution
+  comment: >-
+    The distribution of a positive quantity whose logarithm is normally
+    distributed, given by the quantity's own mean and standard deviation, in
+    the quantity's units, rather than by those of its logarithm. This is
+    ProbOnto's LogNormal7. The logarithm's are derived from them: its variance
+    is ln(1 + sd²/mean²), and its mean is ln(mean) less half that variance.
+
+mean:
+  type: owl.DatatypeProperty
+  label: Mean
+  comment: The distribution's mean, its expected value.
+  domain: [ NormalDistribution, LogNormalDistribution ]
+  range: xsd.decimal
+
+standardDeviation:
+  type: owl.DatatypeProperty
+  label: Standard Deviation
+  comment: The distribution's standard deviation, the square root of its variance. Always above zero.
+  domain: [ NormalDistribution, LogNormalDistribution ]
+  range: xsd.decimal
+
+BetaDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: Beta Distribution
+  comment: >-
+    A distribution over 0 to 1, given by its two shape parameters, such as a
+    proportion or a rate. Its mean is alpha / (alpha + beta). With alpha and
+    beta read as counts of successes and failures, their sum says how much
+    evidence the distribution carries.
+
+alpha:
+  type: owl.DatatypeProperty
+  label: Alpha
+  comment: The Beta distribution's first shape parameter. Always above zero.
+  domain: BetaDistribution
+  range: xsd.decimal
+
+beta:
+  type: owl.DatatypeProperty
+  label: Beta
+  comment: The Beta distribution's second shape parameter. Always above zero.
+  domain: BetaDistribution
+  range: xsd.decimal
+
+TriangularDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: Triangular Distribution
+  comment: >-
+    A distribution whose density rises in a straight line from its minimum
+    to its mode and falls in a straight line to its maximum. The minimum and
+    maximum are its support, the least and greatest values it allows, never
+    an interval's bounds. Its mean is (minimum + mode + maximum) / 3.
+
+PertDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: PERT Distribution
+  comment: >-
+    The Beta-PERT distribution: a Beta distribution stretched over its
+    minimum to its maximum, peaking at its mode, with shape parameters
+    1 + 4 (mode − minimum) / (maximum − minimum) and
+    1 + 4 (maximum − mode) / (maximum − minimum). Its mean is
+    (minimum + 4 mode + maximum) / 6, as PERT's three-point estimate gives
+    it. It weights the extremes less than a triangular distribution of the
+    same three values.
+
+UniformDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: Uniform Distribution
+  comment: >-
+    The distribution with the same density everywhere from its minimum to its
+    maximum, and none outside them: every value between them is as likely as
+    any other.
+
+minimum:
+  type: owl.DatatypeProperty
+  label: Minimum
+  comment: The least value the distribution allows, the lower end of its support.
+  domain: [ TriangularDistribution, PertDistribution, UniformDistribution ]
+  range: xsd.decimal
+
+maximum:
+  type: owl.DatatypeProperty
+  label: Maximum
+  comment: The greatest value the distribution allows, the upper end of its support.
+  domain: [ TriangularDistribution, PertDistribution, UniformDistribution ]
+  range: xsd.decimal
+
+mode:
+  type: owl.DatatypeProperty
+  label: Mode
+  comment: The distribution's most likely value, where its density peaks. From its minimum to its maximum.
+  domain: [ TriangularDistribution, PertDistribution ]
+  range: xsd.decimal
+
+BernoulliDistribution:
+  type: rdfs.Class
+  subClassOf: Distribution
+  label: Bernoulli Distribution
+  comment: >-
+    The probability that an event occurs: the quantity is 1 if it does, with
+    the stated probability, and 0 if it doesn't. A forecast of an event in
+    this form is what a Brier score is computed on.
+
+probability:
+  type: owl.DatatypeProperty
+  label: Probability
+  comment: The probability that the event occurs, from 0 to 1.
+  domain: BernoulliDistribution
+  range: xsd.decimal
+
+# =============================================================================
+# INTERVALS — two bounds, the probability they hold, and their kind
+# =============================================================================
+
+Interval:
+  type: rdfs.Class
+  subClassOf: Uncertainty
+  label: Interval
+  comment: >-
+    Abstract base for two bounds and the probability its kind gives them. The
+    kind is what the probability is a probability of, so a value always
+    states one: a credible, confidence, prediction or coverage interval. It
+    says nothing of how the probability outside it is split between its two
+    tails: equal tails are stated as two quantiles instead.
+
+lowerBound:
+  type: owl.DatatypeProperty
+  label: Lower Bound
+  comment: The interval's lower end. At most its upper bound.
+  domain: Interval
+  range: xsd.decimal
+
+upperBound:
+  type: owl.DatatypeProperty
+  label: Upper Bound
+  comment: The interval's upper end. At least its lower bound.
+  domain: Interval
+  range: xsd.decimal
+
+probabilityLevel:
+  type: owl.DatatypeProperty
+  label: Probability Level
+  comment: >-
+    A probability between 0 and 1, both excluded. For an interval, the
+    probability its kind gives it, 0.9 for a 90% interval. For a quantile,
+    the probability that the quantity is at most its value.
+  domain: [ Interval, Quantile ]
+  range: xsd.decimal
+
+CredibleInterval:
+  type: rdfs.Class
+  subClassOf: Interval
+  label: Credible Interval
+  comment: >-
+    An interval the quantity lies in with the stated probability, given what
+    is known: a degree of belief about this quantity, as a Bayesian posterior
+    or a judgement states it.
+
+ConfidenceInterval:
+  type: rdfs.Class
+  subClassOf: Interval
+  label: Confidence Interval
+  comment: >-
+    An interval made by a procedure that, over repeated samples, would contain
+    the quantity's true value in the stated proportion of them. The level is
+    a property of the procedure, not a probability that this interval holds
+    the value.
+
+PredictionInterval:
+  type: rdfs.Class
+  subClassOf: Interval
+  label: Prediction Interval
+  comment: >-
+    An interval a future observation falls in with the stated probability,
+    rather than a parameter or a true value: where next month's figure will
+    land, not where the average lies.
+
+CoverageInterval:
+  type: rdfs.Class
+  subClassOf: Interval
+  label: Coverage Interval
+  comment: >-
+    An interval containing the true values of a measured quantity with the
+    stated probability, given the information available, as the VIM defines
+    it (2.36): the interval a measurement's expanded uncertainty gives. The
+    VIM says it should not be termed a confidence interval.
+
+# =============================================================================
+# STATISTICS — one number each
+# =============================================================================
+
+Statistic:
+  type: rdfs.Class
+  subClassOf: Uncertainty
+  label: Statistic
+  comment: >-
+    Abstract base for one number that summarizes the quantity: of a
+    distribution where it states no sample size, or computed from a sample
+    where it does.
+
+value:
+  type: owl.DatatypeProperty
+  label: Value
+  comment: The statistic's value, in the quantity's units.
+  domain: Statistic
+  range: xsd.decimal
+
+sampleSize:
+  type: owl.DatatypeProperty
+  label: Sample Size
+  comment: >-
+    The number of observations a statistic or an interval was computed from.
+    Absent where it describes a distribution, such as a model's or a
+    belief's, rather than a sample.
+  domain: [ Statistic, Interval ]
+  range: xsd.positiveInteger
+
+Mean:
+  type: rdfs.Class
+  subClassOf: Statistic
+  label: Mean
+  comment: >-
+    The arithmetic mean: a distribution's expected value, or the average of a
+    sample's observations.
+
+Mode:
+  type: rdfs.Class
+  subClassOf: Statistic
+  label: Mode
+  comment: >-
+    The most likely value: where a distribution's density peaks, or the value
+    a sample holds most often.
+
+StandardDeviation:
+  type: rdfs.Class
+  subClassOf: Statistic
+  label: Standard Deviation
+  comment: >-
+    The square root of the variance: a distribution's, or a sample's computed
+    with n − 1 in its denominator. Never negative.
+
+Quantile:
+  type: rdfs.Class
+  subClassOf: Statistic
+  label: Quantile
+  comment: >-
+    The value the quantity is at most with the probability its level states:
+    the median is the quantile at 0.5, and a 90% interval with equal tails is
+    the quantiles at 0.05 and 0.95. Several quantiles of one quantity are
+    several values of the property that holds them, and their values never
+    fall as their levels rise.
+
+# =============================================================================
+# SHAPES
+# =============================================================================
+
+NormalDistributionShape:
+  type: sh.NodeShape
+  sh.targetClass: NormalDistribution
+  sh.property:
+    - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: standardDeviation, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+
+LogNormalDistributionShape:
+  type: sh.NodeShape
+  sh.targetClass: LogNormalDistribution
+  sh.property:
+    - { sh.path: mean, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+    - { sh.path: standardDeviation, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+
+BetaDistributionShape:
+  type: sh.NodeShape
+  sh.targetClass: BetaDistribution
+  sh.property:
+    - { sh.path: alpha, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+    - { sh.path: beta, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0 }
+
+ThreePointDistributionShape:
+  type: sh.NodeShape
+  sh.targetClass: [ TriangularDistribution, PertDistribution ]
+  sh.message: A distribution's minimum must be below its maximum, with its mode from its minimum to its maximum.
+  sh.property:
+    - { sh.path: minimum, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: mode, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: maximum, sh.minCount: 1, sh.maxCount: 1 }
+  shx.expression:
+    type: tx.And
+    tx.operands:
+      - type: tx.LessThan
+        tx.compareLeft: { type: tx.PropertyRead, tx.readProp: minimum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+        tx.compareRight: { type: tx.PropertyRead, tx.readProp: maximum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      - type: tx.LessThanOrEqual
+        tx.compareLeft: { type: tx.PropertyRead, tx.readProp: minimum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+        tx.compareRight: { type: tx.PropertyRead, tx.readProp: mode, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+      - type: tx.LessThanOrEqual
+        tx.compareLeft: { type: tx.PropertyRead, tx.readProp: mode, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+        tx.compareRight: { type: tx.PropertyRead, tx.readProp: maximum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+
+UniformDistributionShape:
+  type: sh.NodeShape
+  sh.targetClass: UniformDistribution
+  sh.message: A uniform distribution's minimum must be below its maximum.
+  sh.property:
+    - { sh.path: minimum, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: maximum, sh.minCount: 1, sh.maxCount: 1 }
+  shx.expression:
+    type: tx.LessThan
+    tx.compareLeft: { type: tx.PropertyRead, tx.readProp: minimum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+    tx.compareRight: { type: tx.PropertyRead, tx.readProp: maximum, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+
+BernoulliDistributionShape:
+  type: sh.NodeShape
+  sh.targetClass: BernoulliDistribution
+  sh.property:
+    - { sh.path: probability, sh.minCount: 1, sh.maxCount: 1, sh.minInclusive: 0, sh.maxInclusive: 1 }
+
+IntervalShape:
+  type: sh.NodeShape
+  sh.targetClass: Interval
+  sh.message: An interval's lower bound must be at most its upper bound.
+  sh.property:
+    - { sh.path: lowerBound, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: upperBound, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1 }
+    - { sh.path: sampleSize, sh.maxCount: 1 }
+  shx.expression:
+    type: tx.LessThanOrEqual
+    tx.compareLeft: { type: tx.PropertyRead, tx.readProp: lowerBound, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+    tx.compareRight: { type: tx.PropertyRead, tx.readProp: upperBound, tx.readSource: { type: tx.VarRef, tx.varName: input } }
+
+StatisticShape:
+  type: sh.NodeShape
+  sh.targetClass: Statistic
+  sh.property:
+    - { sh.path: value, sh.minCount: 1, sh.maxCount: 1 }
+    - { sh.path: sampleSize, sh.maxCount: 1 }
+
+StandardDeviationShape:
+  type: sh.NodeShape
+  sh.targetClass: StandardDeviation
+  sh.property:
+    - { sh.path: value, sh.minInclusive: 0 }
+
+QuantileShape:
+  type: sh.NodeShape
+  sh.targetClass: Quantile
+  sh.property:
+    - { sh.path: probabilityLevel, sh.minCount: 1, sh.maxCount: 1, sh.minExclusive: 0, sh.maxExclusive: 1 }
