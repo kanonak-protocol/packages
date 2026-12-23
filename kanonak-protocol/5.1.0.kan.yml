@@ -768,8 +768,19 @@ kanonak-protocol-spec:
       pro.summary: Versions follow semantic versioning to communicate compatibility and breaking changes
       hasRequiredRule:
         semantic-versioning-rule:
-          pro.text: Versions MUST follow semantic versioning format major.minor.patch where each component is a non-negative integer
-          rationale: Semantic versioning provides a standard way to communicate backward compatibility and breaking changes to package consumers
+          pro.text: >-
+            Versions MUST follow semantic versioning format major.minor.patch
+            where each component is a non-negative integer, written in digits
+            with no leading zero. A version MUST NOT hold anything else: no
+            pre-release suffix such as `-alpha` or `-rc1`, no build metadata
+            such as `+5`, and no leading `v`.
+          rationale: >-
+            Semantic versioning provides a standard way to communicate
+            backward compatibility and breaking changes to package consumers.
+            It also allows a pre-release suffix and build metadata, which
+            Kanonak leaves out: package managers disagree on whether a range
+            takes a pre-release, so one range would resolve to different
+            versions in each.
         version-number-range-rule:
           pro.text: >-
             An implementation MUST read every version whose numbers are each
@@ -853,6 +864,9 @@ kanonak-protocol-spec:
         missing-patch-with-v-prefix:
           pro.value: v1.0
           description: Invalid - missing patch component and has v prefix. Must be 1.0.0
+        pre-release-suffix:
+          pro.value: 1.0.0-rc1
+          description: Invalid - a version is three numbers and nothing after them, so no `-alpha`, `-rc1` or `+build`. Must be 1.0.0
         large-number-read-as-another:
           pro.value: |
             1.0.9007199254740993  the version stated
