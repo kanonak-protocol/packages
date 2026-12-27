@@ -69,7 +69,7 @@ packages:
   kanonak.org/kanonak-protocol:
     version: 5.2.0
     resolved: https://kanonak.org/kanonak-protocol/5.2.0.kan.yml
-    integrity: sha256:08b8494ee2f3bfcf65c4828a924ca8010774e15f869a88b5a5d62747b57b1545
+    integrity: sha256:8a7c003d53a45418823b741d3e30f4053d72ae5039cbbf7bf9866f502e05f48c
     dependencies:
       kanonak.org/core-kanonak: 2.4.0
       kanonak.org/core-prose: 1.4.0

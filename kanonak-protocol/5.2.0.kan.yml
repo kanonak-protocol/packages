@@ -697,15 +697,21 @@ kanonak-protocol-spec:
             A client that reads a publisher's root statement for the first time
             SHOULD tell its user where the publisher's domain was registered only
             recently, by the registration date its registry gives over RDAP (RFC
-            9083), and SHOULD say so where the registry gives none. How recent is
-            the user's to set. It takes no other date for this, such as one a
-            package or the site states.
+            9083), and SHOULD say so where there is none. The date is that of the
+            domain made of the public suffix and one label more, such as
+            `example.com` for `shapes.example.com`. Under a suffix that is one by
+            the Public Suffix List's private domains, such as `github.io`, there
+            is none, and the host's own date is never given in its place. How
+            recent is the user's to set. It takes no other date for this, such as
+            one a package or the site states.
           rationale: >-
             Somebody new to a publisher has no key to remember, so the domain is
             all they have, and one that lapsed may have been bought by a stranger,
-            whose registration starts the date again. Every other date is one that
-            stranger can write. It slows a thief, who can buy a domain and wait,
-            and stops none.
+            whose registration starts the date again. A shared host may be old
+            while a name under it was taken today, so its date would vouch for a
+            stranger. Some registries offer no RDAP, and that is said too, rather
+            than passed over. Every other date is one that stranger can write. It
+            slows a thief, who can buy a domain and wait, and stops none.
         unsigned-release-lock-rule:
           pro.text: >-
             A client that verifies reads a release lock as unsigned only when
