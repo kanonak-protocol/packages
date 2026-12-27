@@ -548,22 +548,22 @@ kanonak-protocol-spec:
             it, and an entry for any other domain is ignored. To learn who signs
             for a publisher, a client MUST read the entity configuration
             (`entity-configuration-answer-rule`) of the publisher's own domain and
-            of each domain above it that isn't a public suffix, and it remembers
-            which of them named the publisher, and goes on reading that one. A
-            public suffix is one by either part of the Public Suffix List, its
-            ICANN domains or its private domains. A client carries a copy of the
-            list, and SHOULD take the newest with each release of its own. It goes
-            on with an older copy, where a suffix the copy lacks is read as any
-            other domain is. Where exactly one names it, that one's keys are the
-            publisher's. Where more than one does, the client refuses the
-            publisher's release locks, naming each. Where one can't be read, and
-            the client remembers that one for the publisher or remembers none,
-            it's unknown who signs for the publisher: the client refuses its
-            release locks, naming the domain, unless its user accepts. Another
-            domain's entry counts in place of the one remembered only once a newer
-            root statement of the remembered domain, reached from the one the
-            client remembers, no longer names the publisher, or the client's user
-            accepts it.
+            of each domain above it that has more labels than its public suffix,
+            and it remembers which of them named the publisher, and goes on
+            reading that one. A public suffix is one by either part of the Public
+            Suffix List, its ICANN domains or its private domains. A client
+            carries a copy of the list, and SHOULD take the newest with each
+            release of its own. It goes on with an older copy, where a suffix the
+            copy lacks is read as any other domain is. Where exactly one names it,
+            that one's keys are the publisher's. Where more than one does, the
+            client refuses the publisher's release locks, naming each. Where one
+            can't be read, and the client remembers that one for the publisher or
+            remembers none, it's unknown who signs for the publisher: the client
+            refuses its release locks, naming the domain, unless its user accepts.
+            Another domain's entry counts in place of the one remembered only once
+            a newer root statement of the remembered domain, reached from the one
+            the client remembers, no longer names the publisher, or the client's
+            user accepts it.
           rationale: >-
             A company vouches once for every publisher under its domain, so each
             needs no root keys of its own. If a publisher's own entity
@@ -610,9 +610,10 @@ kanonak-protocol-spec:
             whose entry for its own domain has a `moved_to`, the domain that names
             it now, beside the keys that go on signing its entity configuration,
             and goes on serving it. An entry with a `moved_to` names nobody. A
-            client that remembers the publisher's own domain then takes the keys
-            the domain in `moved_to` lists for it, and refuses the publisher's
-            release locks where that domain doesn't name it.
+            client then takes the keys the domain in `moved_to` lists for the
+            publisher, one that remembers the publisher's own domain included, and
+            refuses the publisher's release locks where that domain doesn't name
+            it.
           rationale: >-
             A domain's root statement can't leave out the domain itself, since the
             key that signs its entity configuration is one it lists. Said by the
