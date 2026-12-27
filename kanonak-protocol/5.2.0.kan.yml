@@ -546,19 +546,17 @@ kanonak-protocol-spec:
           pro.text: >-
             A root statement speaks for its own domain and for publishers under
             it, and an entry for any other domain is ignored. To learn who signs
-            for a publisher, a client MUST read the entity configuration of the
-            publisher's own domain and of each domain above it that has at least
-            two labels, and it remembers which of them named the publisher. Where
+            for a publisher, a client MUST read the entity configuration
+            (`entity-configuration-answer-rule`) of the publisher's own domain and
+            of each domain above it that isn't a public suffix, by the Public
+            Suffix List, and it remembers which of them named the publisher. Where
             exactly one names it, that one's keys are the publisher's. Where more
             than one does, the client refuses the publisher's release locks,
-            naming each. A domain names nobody when its entity configuration
-            answers 404 or has no `kanonak_publisher` entry, or when it has no
-            address, and can't be read when it answers anything else, doesn't
-            answer, or serves one that `release-lock-verification-rule` refuses.
-            While one of them can't be read, a client that remembers none for the
-            publisher refuses its release locks, and so does a client that
-            remembers that one, naming it. Another domain's entry counts in place
-            of the one remembered only once a newer root statement of the
+            naming each. Where one can't be read, and the client remembers that
+            one for the publisher or remembers none, it's unknown who signs for
+            the publisher: the client refuses its release locks, naming the
+            domain, unless its user accepts. Another domain's entry counts in
+            place of the one remembered only once a newer root statement of the
             remembered domain, reached from the one the client remembers, no
             longer names the publisher, or the client's user accepts it.
           rationale: >-
@@ -569,7 +567,27 @@ kanonak-protocol-spec:
             be believed just as well while the company's can't be read, or by a
             client that met the publisher through its company and finds the
             company's list gone, so neither counts as the company having said
-            nothing.
+            nothing. A public suffix, such as `co.uk` or a host that gives anyone
+            a name under it, is nobody's company, and the Public Suffix List is
+            how browsers tell one already.
+        entity-configuration-answer-rule:
+          pro.text: >-
+            A client reading a domain's entity configuration MUST follow redirects
+            to `https` addresses, and judge the last answer. The domain names
+            nobody where that is 404 or 410, or 200 with anything but an entity
+            configuration, such as a home page, or with one that has no
+            `kanonak_publisher` entry. It can't be read where that is any other
+            status, no answer, no address, a redirect off `https`, or an entity
+            configuration that `release-lock-verification-rule` refuses. A client
+            that can't tell why there was no answer, as behind a proxy, takes the
+            domain as one that can't be read.
+          rationale: >-
+            An answer under a domain's own certificate is that domain's word, and
+            most domains answer a page they don't have with a redirect or a home
+            page. A 401, 403, 429 or 5xx says not now, or not you, and never that
+            there's nothing here. Whoever controls the network can keep an answer
+            from arriving, or say that a name has no address, so neither is the
+            domain's word.
         moved-publisher-rule:
           pro.text: >-
             A publisher whose company named it, and that takes up an entity
@@ -671,13 +689,13 @@ kanonak-protocol-spec:
         unsigned-release-lock-rule:
           pro.text: >-
             A client that verifies reads a release lock as unsigned only when
-            nobody signs for its publisher: the publisher's own domain and each
-            domain above it (`company-publishers-rule`) can be read and doesn't
-            name it. Where one names it, a signature that answers 404 is refused,
-            naming its URL. A publisher the client remembers a signer for, and
-            that nobody signs for now, is refused, naming it, unless the client's
-            user accepts it. While one of those domains can't be read, it's
-            unknown who signs for the publisher, which is never read as unsigned.
+            nobody signs for its publisher: each domain it reads for the publisher
+            (`company-publishers-rule`) can be read and doesn't name it. Where one
+            names it, a signature that answers 404 is refused, naming its URL. A
+            publisher the client remembers a signer for, and that nobody signs for
+            now, is refused, naming it, unless the client's user accepts it. While
+            one of those domains can't be read, it's unknown who signs for the
+            publisher, which is never read as unsigned.
           rationale: >-
             Whoever serves the release lock answers the request for its signature
             too, so if a 404 there meant unsigned, a mirror could answer 404 for
@@ -963,8 +981,8 @@ kanonak-protocol-spec:
           description: >-
             Invalid: a client meeting codes.example.com for the first time can't
             tell whether example.com names it too, so it refuses its release
-            locks, naming example.com, rather than believe the one list it could
-            read.
+            locks, naming example.com, unless its user accepts, rather than
+            believe the one list it could read.
         plain-http-template:
           pro.value: |
             "package_url_template": "http://example.com/{package}/{version}.kan.yml"
