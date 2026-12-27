@@ -548,17 +548,22 @@ kanonak-protocol-spec:
             it, and an entry for any other domain is ignored. To learn who signs
             for a publisher, a client MUST read the entity configuration
             (`entity-configuration-answer-rule`) of the publisher's own domain and
-            of each domain above it that isn't a public suffix, by the Public
-            Suffix List, and it remembers which of them named the publisher. Where
-            exactly one names it, that one's keys are the publisher's. Where more
-            than one does, the client refuses the publisher's release locks,
-            naming each. Where one can't be read, and the client remembers that
-            one for the publisher or remembers none, it's unknown who signs for
-            the publisher: the client refuses its release locks, naming the
-            domain, unless its user accepts. Another domain's entry counts in
-            place of the one remembered only once a newer root statement of the
-            remembered domain, reached from the one the client remembers, no
-            longer names the publisher, or the client's user accepts it.
+            of each domain above it that isn't a public suffix, and it remembers
+            which of them named the publisher, and goes on reading that one. A
+            public suffix is one by either part of the Public Suffix List, its
+            ICANN domains or its private domains. A client carries a copy of the
+            list, and SHOULD take the newest with each release of its own. It goes
+            on with an older copy, where a suffix the copy lacks is read as any
+            other domain is. Where exactly one names it, that one's keys are the
+            publisher's. Where more than one does, the client refuses the
+            publisher's release locks, naming each. Where one can't be read, and
+            the client remembers that one for the publisher or remembers none,
+            it's unknown who signs for the publisher: the client refuses its
+            release locks, naming the domain, unless its user accepts. Another
+            domain's entry counts in place of the one remembered only once a newer
+            root statement of the remembered domain, reached from the one the
+            client remembers, no longer names the publisher, or the client's user
+            accepts it.
           rationale: >-
             A company vouches once for every publisher under its domain, so each
             needs no root keys of its own. If a publisher's own entity
@@ -569,23 +574,32 @@ kanonak-protocol-spec:
             company's list gone, so neither counts as the company having said
             nothing. A public suffix, such as `co.uk` or a host that gives anyone
             a name under it, is nobody's company, and the Public Suffix List is
-            how browsers tell one already.
+            how browsers tell one already. Hosts such as `github.io` are in its
+            private domains, which many libraries leave out unless told otherwise.
+            A domain that joins the list later doesn't stop speaking for a
+            publisher to a client that remembers it did.
         entity-configuration-answer-rule:
           pro.text: >-
             A client reading a domain's entity configuration MUST follow redirects
             to `https` addresses, and judge the last answer. The domain names
-            nobody where that is 404 or 410, or 200 with anything but an entity
-            configuration, such as a home page, or with one that has no
-            `kanonak_publisher` entry. It can't be read where that is any other
-            status, no answer, no address, a redirect off `https`, or an entity
-            configuration that `release-lock-verification-rule` refuses. A client
-            that can't tell why there was no answer, as behind a proxy, takes the
-            domain as one that can't be read.
+            nobody where that is 404 or 410, or 200 with a page, or with an entity
+            configuration that has no `kanonak_publisher` entry. A 200 holds an
+            entity configuration, however much of it arrived, where its media type
+            is `application/entity-statement+jwt`, or its body begins as a compact
+            JWS does, with base64url text whose first character decoded is `{`.
+            Anything else but an empty body is a page. It can't be read where that
+            is any other status, an empty body, no answer or only part of one, no
+            address, a redirect off `https`, or an entity configuration that
+            `release-lock-verification-rule` refuses. A client that can't tell why
+            there was no answer, as behind a proxy, takes the domain as one that
+            can't be read.
           rationale: >-
             An answer under a domain's own certificate is that domain's word, and
             most domains answer a page they don't have with a redirect or a home
             page. A 401, 403, 429 or 5xx says not now, or not you, and never that
-            there's nothing here. Whoever controls the network can keep an answer
+            there's nothing here. A company's entity configuration cut short, or
+            served as plain text, is still no page: read as one, it would leave a
+            thief's the only one. Whoever controls the network can keep an answer
             from arriving, or say that a name has no address, so neither is the
             domain's word.
         moved-publisher-rule:
