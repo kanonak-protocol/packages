@@ -1,0 +1,78 @@
+signing-levels:
+  type: Package
+  publisher: kanonak.org
+  version: 1.0.0
+  imports:
+    - publisher: kanonak.org
+      packages:
+        - { package: core-kanonak, match: ^, version: 2.4.0 }
+        - { package: core-rdf, match: ^, version: 1.2.0, alias: rdfs }
+        - { package: core-owl, match: ^, version: 2.4.0, alias: owl }
+        - { package: core-shacl, match: ^, version: 1.9.0, alias: sh }
+  label: Signing Levels
+  comment: |-
+    How hard it is to take over a publisher's name, as a scale that a rule can ask a minimum of, such as "at least Root
+    key". The level is worked out from the publisher's signed root statement by whoever reads it, and a publisher never
+    states its own.
+
+    A rule compares two levels with `IsAtLeast` over [[strongerThan]], so it holds for the level it names and for every
+    stronger one. A level added between two others later changes no answer a rule gives today.
+
+    It says nothing of where a key is kept, which a root statement can't show, or of how many keys may be lost, which is
+    another question than how many must be stolen.
+
+SigningLevel:
+  type: rdfs.Class
+  owl.oneOf: [ unknown, unsigned, one-key, root-key, two-root-keys ]
+  rdfs.label: Signing Level
+  rdfs.comment: |-
+    How many keys, beside the everyday keys, must be stolen to replace a publisher's keys: the threshold of the root
+    statement that names the publisher, less how many of its root keys are also everyday keys it lists, for any
+    publisher, and never less than none. None is [[one-key]], one is [[root-key]], and two or more is [[two-root-keys]].
+
+    Every everyday key counts as stolen together. They're kept where versions are signed, so whoever gets in there may
+    have them all, and a root statement can't show that they're kept apart.
+
+strongerThan:
+  type: owl.TransitiveProperty
+  rdfs.domain: SigningLevel
+  rdfs.range: SigningLevel
+  rdfs.label: Stronger Than
+  rdfs.comment: |-
+    Harder to take over than. Each level names only the one just beneath it, and the rest follows. No level is stronger
+    than itself, so a rule asks `IsAtLeast`, which holds for the level it names too.
+
+unknown:
+  type: SigningLevel
+  rdfs.label: Unknown
+  rdfs.comment: Nobody can say who signs for the publisher, as when a list can't be read, or two both name it. The bottom.
+
+unsigned:
+  type: SigningLevel
+  strongerThan: unknown
+  rdfs.label: Unsigned
+  rdfs.comment: Nobody signs for the publisher, so nothing shows whose a version is, or that it's unchanged.
+
+one-key:
+  type: SigningLevel
+  strongerThan: unsigned
+  rdfs.label: One Key
+  rdfs.comment: Replacing a key takes no key but the everyday ones, so whoever steals those, and can change the publisher's site, takes over.
+
+root-key:
+  type: SigningLevel
+  strongerThan: one-key
+  rdfs.label: Root Key
+  rdfs.comment: Replacing a key takes one key that isn't an everyday one, so stealing those that sign isn't enough to take over.
+
+two-root-keys:
+  type: SigningLevel
+  strongerThan: root-key
+  rdfs.label: Two Root Keys
+  rdfs.comment: Replacing a key takes two or more keys that aren't everyday ones, so stealing those that sign, and one other, isn't enough.
+
+SigningLevelShape:
+  type: sh.NodeShape
+  sh.targetClass: SigningLevel
+  sh.property:
+    - { sh.path: strongerThan, sh.maxCount: 1 }
