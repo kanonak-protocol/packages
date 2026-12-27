@@ -628,17 +628,22 @@ kanonak-protocol-spec:
             over a key or a signature of a kind it doesn't know, which is no
             failure of itself and counts for nothing. Where a publisher lists
             everyday keys of more than one kind the client knows, the client
-            requires a good signature of the strongest. So a publisher that moves
-            to a stronger kind first signs every release lock with both, then
-            lists the stronger key, and drops the older kind once its consumers'
-            clients know the other.
+            requires a good signature of the strongest on each release lock. An
+            entity configuration carries one signature, which may be of any listed
+            kind the client knows. So a publisher that moves to a stronger kind
+            first signs every release lock with both, then lists the stronger key,
+            and goes on signing its entity configuration with the older kind until
+            it drops that, once its consumers' clients know the other.
           rationale: >-
             A kind of key that nobody can break today may be broken later, and a
             publisher has to be able to move before that day without asking all
             its consumers to upgrade at once. Passing over what it doesn't know
             lets an older client go on with the kind it does. Requiring the
             strongest it knows keeps whoever breaks the older kind from being
-            believed by offering that signature alone.
+            believed by offering that signature alone. On an entity configuration
+            it would lock out one half of the consumers, and gain little: the root
+            keys sign all that matters in it, so a forged one could at most seem
+            newer than it is, and never past `renew_until`.
         release-lock-verification-rule:
           pro.text: >-
             A client that verifies a release lock MUST first check the entity
