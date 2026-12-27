@@ -39,7 +39,7 @@ packages:
   kanonak.org/signing-levels:
     version: 1.0.0
     resolved: https://kanonak.org/signing-levels/1.0.0.kan.yml
-    integrity: sha256:ffe254e64a66d76b0d9bedc2d57f8e9fbd3d8d8d87c839394e8be13d7ab5e153
+    integrity: sha256:4a045c9f278c956782639ed519e607b027acdbaeeba04f7fd64c5cf1c367ed0d
     dependencies:
       kanonak.org/core-kanonak: 2.4.0
       kanonak.org/core-owl: 2.4.0
