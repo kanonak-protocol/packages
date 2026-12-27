@@ -508,14 +508,16 @@ kanonak-protocol-spec:
             `threshold`, how many of them a change needs, at least 1 and at most
             as many as there are; `publishers`, each publisher it speaks for with
             a JWK set of its everyday keys; and `renew_until`, the last second an
-            entity configuration's `exp` may name, at most three years ahead when
-            it's signed, and one year unless the publisher chooses. It MUST be
-            signed by at least `threshold` of its own root keys, and, where it
-            replaces another, by at least that one's `threshold` of that one's
-            root keys. Each key counts once, by its RFC 7638 thumbprint, however
-            often it is listed or signs. The statements it replaced are served
-            beside it in `root_history`, the oldest first. A publisher with one
-            key lists it both as its only root key and as its everyday key.
+            entity configuration's `exp` may name, which SHOULD be a year ahead
+            unless the publisher chooses otherwise. A client refuses a root
+            statement whose `renew_until` is more than three years after the
+            moment it reads it. It MUST be signed by at least `threshold` of its
+            own root keys, and, where it replaces another, by at least that one's
+            `threshold` of that one's root keys. Each key counts once, by its RFC
+            7638 thumbprint, however often it is listed or signs. The statements
+            it replaced are served beside it in `root_history`, the oldest first.
+            A publisher with one key lists it both as its only root key and as its
+            everyday key.
           rationale: >-
             Whoever publishes holds the everyday key where it's used every day,
             which is where it's most easily stolen. When only other keys can
@@ -542,19 +544,49 @@ kanonak-protocol-spec:
             added.
         company-publishers-rule:
           pro.text: >-
-            A root statement speaks for its own publisher and for publishers under
-            its domain, and an entry for any other domain is ignored. A client
-            looking for a publisher's everyday keys MUST read the entity
-            configuration of the publisher and of each domain above it that has at
-            least two labels. Where exactly one names the publisher, its keys are
-            the publisher's. Where more than one does, the client refuses the
-            publisher's release locks, naming each.
+            A root statement speaks for its own domain and for publishers under
+            it, and an entry for any other domain is ignored. To learn who signs
+            for a publisher, a client MUST read the entity configuration of the
+            publisher's own domain and of each domain above it that has at least
+            two labels, and it remembers which of them named the publisher. Where
+            exactly one names it, that one's keys are the publisher's. Where more
+            than one does, the client refuses the publisher's release locks,
+            naming each. A domain names nobody when its entity configuration
+            answers 404 or has no `kanonak_publisher` entry, or when it has no
+            address, and can't be read when it answers anything else, doesn't
+            answer, or serves one that `release-lock-verification-rule` refuses.
+            While one of them can't be read, a client that remembers none for the
+            publisher refuses its release locks, and so does a client that
+            remembers that one, naming it. Another domain's entry counts in place
+            of the one remembered only once a newer root statement of the
+            remembered domain, reached from the one the client remembers, no
+            longer names the publisher, or the client's user accepts it.
           rationale: >-
             A company vouches once for every publisher under its domain, so each
             needs no root keys of its own. If a publisher's own entity
             configuration won over its company's, whoever took over that one
-            website could put up a list of their own and be believed. A publisher
-            that moves to a list of its own is first dropped from its company's.
+            website could put up a list of their own and be believed. They could
+            be believed just as well while the company's can't be read, or by a
+            client that met the publisher through its company and finds the
+            company's list gone, so neither counts as the company having said
+            nothing.
+        moved-publisher-rule:
+          pro.text: >-
+            A publisher whose company named it, and that takes up an entity
+            configuration of its own, is first dropped from its company's root
+            statement. One that moves the other way publishes a root statement
+            whose entry for its own domain has a `moved_to`, the domain that names
+            it now, beside the keys that go on signing its entity configuration,
+            and goes on serving it. An entry with a `moved_to` names nobody. A
+            client that remembers the publisher's own domain then takes the keys
+            the domain in `moved_to` lists for it, and refuses the publisher's
+            release locks where that domain doesn't name it.
+          rationale: >-
+            A domain's root statement can't leave out the domain itself, since the
+            key that signs its entity configuration is one it lists. Said by the
+            root keys the client already holds the publisher to, a move is a
+            change the publisher vouches for, and asks nothing of anybody who
+            depends on it.
         signature-kinds-rule:
           pro.text: >-
             Every signature this convention asks for is ES256 (RFC 7518), the one
@@ -581,20 +613,22 @@ kanonak-protocol-spec:
             configuration that names its publisher, read from the domain itself:
             that each root statement in it is one `root-statement-rule` allows and
             is of that domain, that an everyday key listed for that domain itself
-            signed it, and that its `exp` is no later than `renew_until`. It
-            remembers the newest root statement it has read for each domain. It
-            refuses one with a lower `version`, or with the same one and other
-            contents, and one that no chain of root statements reaches from the
-            one it remembers, unless its user accepts the new keys. It then checks
-            the release lock's signature, the JWS at the URL it read the release
-            lock from with `.jws` appended to its path, against the release lock's
-            bytes, with the everyday key a signature's `kid` names among those
-            listed for the publisher. It checks that the release lock holds the
-            version it asked for, and that every version it reads has the sha256
-            the release lock gives. A signature counts only where its `alg` is the
-            kind of the key its `kid` names and its `typ` is the one this
-            convention gives it (`signature-kinds-rule`). Where none counts, the
-            client refuses the release lock, naming what it found.
+            signed it, that its `typ` is `entity-statement+jwt`, as OpenID
+            Federation gives it, and that its `exp` is no later than
+            `renew_until`. It remembers the newest root statement it has read for
+            each domain. It refuses one with a lower `version`, or with the same
+            one and other contents, and one that no chain of root statements
+            reaches from the one it remembers, unless its user accepts the new
+            keys. It then checks the release lock's signature, the JWS at the URL
+            it read the release lock from with `.jws` appended to its path,
+            against the release lock's bytes, with the everyday key a signature's
+            `kid` names among those listed for the publisher. It checks that the
+            release lock holds the version it asked for, and that every version it
+            reads has the sha256 the release lock gives. A signature counts only
+            where its `alg` is the kind of the key its `kid` names and its `typ`
+            is the one this convention gives it (`signature-kinds-rule`). Where
+            none counts, the client refuses the release lock, naming what it
+            found.
           rationale: >-
             A release lock holds the sha256 of every version in a closure, so one
             signature check makes every byte of the closure checkable from
@@ -637,15 +671,13 @@ kanonak-protocol-spec:
         unsigned-release-lock-rule:
           pro.text: >-
             A client that verifies reads a release lock as unsigned only when
-            nobody signs for its publisher: for the publisher and for each domain
-            above it (`company-publishers-rule`), the entity configuration answers
-            404, the domain has no address, or it names other publishers alone.
-            Where one names it, a signature that answers 404 is refused, naming
-            its URL. A publisher the client remembers a root statement for, and
+            nobody signs for its publisher: the publisher's own domain and each
+            domain above it (`company-publishers-rule`) can be read and doesn't
+            name it. Where one names it, a signature that answers 404 is refused,
+            naming its URL. A publisher the client remembers a signer for, and
             that nobody signs for now, is refused, naming it, unless the client's
-            user accepts it. An entity configuration that can't be read for any
-            other reason leaves it unknown who signs for the publisher, which is
-            never read as unsigned.
+            user accepts it. While one of those domains can't be read, it's
+            unknown who signs for the publisher, which is never read as unsigned.
           rationale: >-
             Whoever serves the release lock answers the request for its signature
             too, so if a 404 there meant unsigned, a mirror could answer 404 for
@@ -924,6 +956,15 @@ kanonak-protocol-spec:
             that verifies refuses its release locks, naming both. Either whoever
             holds that website put up a list of their own, or codes.example.com
             moved to one and example.com hasn't yet dropped it.
+        company-list-unreadable:
+          pro.value: |
+            https://example.com/.well-known/openid-federation answers 500.
+            https://codes.example.com/.well-known/openid-federation names codes.example.com, with "mine".
+          description: >-
+            Invalid: a client meeting codes.example.com for the first time can't
+            tell whether example.com names it too, so it refuses its release
+            locks, naming example.com, rather than believe the one list it could
+            read.
         plain-http-template:
           pro.value: |
             "package_url_template": "http://example.com/{package}/{version}.kan.yml"
