@@ -130,56 +130,73 @@ patternFacet:
   type: Property
   label: Pattern Facet
   comment: >-
-    A regular expression that a value's whole text matches, so it is written without ^ and $. A datatype that states
-    several admits only what matches them all.
+    A regular expression that a value's whole text matches. It is written in the language that Matches of
+    kanonak.org/transformations takes, the pinned RE2-compatible subset of XML Schema's, with no flags before it, and
+    one outside that language is an error where it is stated. So is one holding ^ or $ as an anchor, since the whole
+    text is matched already, and XML Schema reads both as the characters themselves: a character is written \^ or \$,
+    or in a character class. A datatype that states several admits only what matches them all.
   domain: ConstrainingFacet
   range: string
 
 lengthFacet:
   type: Property
   label: Length Facet
-  comment: The exact number of characters in a value
+  comment: >-
+    The exact number of characters in a value, each a Unicode code point. It is stated on a datatype that derives from
+    no numeric one, and is an error on one that does.
   domain: ConstrainingFacet
   range: nonNegativeInteger
 
 minLengthFacet:
   type: Property
   label: Min Length Facet
-  comment: The fewest characters a value has
+  comment: >-
+    The fewest characters a value has, each a Unicode code point. It is stated on a datatype that derives from no
+    numeric one, and is an error on one that does.
   domain: ConstrainingFacet
   range: nonNegativeInteger
 
 maxLengthFacet:
   type: Property
   label: Max Length Facet
-  comment: The most characters a value has
+  comment: >-
+    The most characters a value has, each a Unicode code point. It is stated on a datatype that derives from no numeric
+    one, and is an error on one that does.
   domain: ConstrainingFacet
   range: nonNegativeInteger
 
 minInclusiveFacet:
   type: Property
   label: Min Inclusive Facet
-  comment: The least number a value may be
+  comment: >-
+    The least number a value may be. It is stated on a datatype that derives from a numeric one, such as decimal, and
+    is an error on any other, a date or a time among them.
   domain: ConstrainingFacet
   range: Literal
 
 maxInclusiveFacet:
   type: Property
   label: Max Inclusive Facet
-  comment: The greatest number a value may be
+  comment: >-
+    The greatest number a value may be. It is stated on a datatype that derives from a numeric one, such as decimal,
+    and is an error on any other, a date or a time among them.
   domain: ConstrainingFacet
   range: Literal
 
 minExclusiveFacet:
   type: Property
   label: Min Exclusive Facet
-  comment: A number every value is greater than
+  comment: >-
+    A number every value is greater than. It is stated on a datatype that derives from a numeric one, such as decimal,
+    and is an error on any other, a date or a time among them.
   domain: ConstrainingFacet
   range: Literal
 
 maxExclusiveFacet:
   type: Property
   label: Max Exclusive Facet
-  comment: A number every value is less than
+  comment: >-
+    A number every value is less than. It is stated on a datatype that derives from a numeric one, such as decimal, and
+    is an error on any other, a date or a time among them.
   domain: ConstrainingFacet
   range: Literal

@@ -17,6 +17,6 @@ packages:
   kanonak.org/core-xsd:
     version: 1.4.0
     resolved: https://kanonak.org/core-xsd/1.4.0.kan.yml
-    integrity: sha256:dec26680adb647cea02026d81fd8c53f26291545eb921cab7bb13369d9b96382
+    integrity: sha256:39467fe118294409aa208aa6f8c82f6aae7ad97b8eb09350c37f14f6fd542637
     dependencies:
       kanonak.org/core-rdf: 1.2.0
