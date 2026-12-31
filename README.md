@@ -17,4 +17,5 @@ before.
 
 ## License
 
-[Apache License 2.0](LICENSE). It covers every version of every package here, those already published included.
+[Apache License 2.0](LICENSE). It covers every version of every package here, those already published included, but for
+the few definitions that are the W3C's own words, which [NOTICE](NOTICE) names.
