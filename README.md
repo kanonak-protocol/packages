@@ -14,3 +14,7 @@ Every push to `main` deploys kanonak.org from this repository, by the workflow `
 by the CLI `.github/kanonak-cli` pins, renders every page and every endpoint a client reads, and GitHub Pages serves
 it. A merge is live once that run finishes: the same build took 8 to 13 minutes on GitHub's runners where it ran
 before.
+
+## License
+
+[Apache License 2.0](LICENSE). It covers every version of every package here, those already published included.
