@@ -20,8 +20,8 @@ ontology-conventions:
       packages:
         - { package: core-kanonak, match: ^, version: 2.4.0 }
         - { package: core-rdf,    match: ^, version: 1.2.0, alias: rdfs }
-        - { package: core-owl,    match: ^, version: 2.4.0, alias: owl }
-        - { package: core-xsd,    match: ^, version: 1.3.0, alias: xsd }
+        - { package: core-owl,    match: ^, version: 2.5.0, alias: owl }
+        - { package: core-xsd,    match: ^, version: 1.4.0, alias: xsd }
         - { package: core-shacl,  match: ^, version: 1.7.0, alias: sh }
         - { package: protocols,   match: ^, version: 2.3.0, alias: pro }
         - { package: core-prose,  match: ^, version: 1.4.0, alias: prose }
@@ -585,8 +585,9 @@ ontology-conventions-spec:
             [[owl.ObjectProperty]], rather than its name or address as text.
             (3) A number, a date or another datatype that isn't text, with
             [[sh.minInclusive]] and [[sh.maxInclusive]] where it has bounds.
-            (4) Text of a known form, such as a code or an address, with
-            [[sh.pattern]] and [[sh.maxLength]]. (5) Free text, only where the
+            (4) Text of a known form, such as a code or an address, with a
+            pattern and a longest length, stated on a datatype of its own or on
+            the shape. (5) Free text, only where the
             words themselves are the point, with [[sh.maxLength]] and a comment
             saying whose words it may hold.
           pro.rationale: >-
@@ -599,6 +600,29 @@ ontology-conventions-spec:
             without a length. The time to narrow is when a property is first
             declared: narrowing one that is published is a breaking change, so it
             waits for its package's next major version.
+        limit-the-datatype-rule:
+          pro.text: >-
+            State a limit on the datatype when it is true of every value of that
+            kind, wherever one is used: declare an [[rdfs.Datatype]] that is a
+            [[rdfs.subClassOf]] the one it narrows, with
+            [[owl.withRestrictions]] and the facets of `core-xsd`, such as
+            [[xsd.patternFacet]] and [[xsd.maxLengthFacet]], and give each
+            property that holds one that [[rdfs.range]]. State it on the
+            [[sh.PropertyShape]] when it is true only of one property of one
+            class. Where both state one, a value meets both, so a shape narrows a
+            datatype further and never widens it.
+          pro.rationale: >-
+            An email address has the same form in every message that carries one.
+            Stated once, on the datatype, no property that uses it can forget the
+            limit, and the name says what the text is. Repeated on each shape, one
+            is left out sooner or later, and that property accepts anything. A
+            limit that belongs to one use, such as how long a note may be in one
+            message, says nothing of notes elsewhere, so it stays on the shape.
+            The two read a pattern differently: [[xsd.patternFacet]] matches the
+            whole text and takes no `^` or `$` around it, while [[sh.pattern]]
+            matches any part of it unless the pattern is anchored. Adding a limit
+            to a published datatype is a breaking change, as narrowing a property
+            is.
         target-the-declaring-class-rule:
           pro.text: >-
             A shape applies to instances of its [[sh.targetClass]] — and an
@@ -659,7 +683,48 @@ ontology-conventions-spec:
             Only `note` can hold a sentence, and its comment says the sender
             wrote it, so a reader knows which value to treat with care. The rest
             leave no room for one.
+        limited-datatype:
+          rdfs.label: Limited Datatype
+          pro.body: |
+            ```yaml
+            EmailAddress:
+              type: rdfs.Datatype
+              rdfs.subClassOf: xsd.string
+              owl.withRestrictions:
+                - { xsd.patternFacet: '[^@\s]+@[^@\s]+\.[^@\s]+' }     # the whole text
+                - { xsd.maxLengthFacet: 254 }
+
+            replyTo:   { type: owl.DatatypeProperty, rdfs.domain: Inquiry, rdfs.range: EmailAddress }
+            billingTo: { type: owl.DatatypeProperty, rdfs.domain: Account, rdfs.range: EmailAddress }
+            note:      { type: owl.DatatypeProperty, rdfs.domain: Inquiry, rdfs.range: xsd.string }
+
+            InquiryShape:
+              type: sh.NodeShape
+              sh.targetClass: Inquiry
+              sh.property:
+                - { sh.path: replyTo, sh.minCount: 1, sh.maxCount: 1 }    # its form is the datatype's
+                - { sh.path: note,    sh.maxCount: 1, sh.maxLength: 500 } # a limit of this message alone
+            ```
+          pro.description: >-
+            Both `replyTo` and `billingTo` accept only an address, though no shape
+            says so and `Account` has none. The length of `note` is a choice this
+            one message makes, so its shape states it.
       pro.hasInvalidExample:
+        limit-repeated-on-shapes:
+          rdfs.label: Limit Repeated on Shapes
+          pro.body: |
+            ```yaml
+            replyTo:   { type: owl.DatatypeProperty, rdfs.domain: Inquiry, rdfs.range: xsd.string }
+            billingTo: { type: owl.DatatypeProperty, rdfs.domain: Account, rdfs.range: xsd.string }
+
+            InquiryShape:
+              type: sh.NodeShape
+              sh.targetClass: Inquiry
+              sh.property: { sh.path: replyTo, sh.pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$', sh.maxLength: 254 }
+            ```
+          pro.description: >-
+            Avoid: `billingTo` holds an address too, and nobody repeated the limit
+            for it, so it accepts any text.
         everything-as-text:
           rdfs.label: Everything as Text
           pro.body: |
