@@ -1,0 +1,23 @@
+Kanonak Protocol: Packages
+Copyright 2024-2026 Genval LLC
+
+The packages here are licensed under the Apache License, Version 2.0 (LICENSE),
+but for what belongs to others, named below.
+
+core-rdf, core-owl, core-shacl and core-xsd give terms of these World Wide Web
+Consortium (W3C) specifications in this protocol's own form:
+
+- RDF 1.1 Concepts and Abstract Syntax, https://www.w3.org/TR/rdf11-concepts/
+- RDF Schema 1.1, https://www.w3.org/TR/rdf-schema/
+- OWL 2 Web Ontology Language, https://www.w3.org/TR/owl2-overview/
+- Shapes Constraint Language (SHACL), https://www.w3.org/TR/shacl/
+- W3C XML Schema Definition Language (XSD) 1.1 Part 2: Datatypes,
+  https://www.w3.org/TR/xmlschema11-2/
+
+The names and meanings of those terms are the W3C's, and a few of their
+one-line definitions are its words, such as "The subject is a subclass of a
+class". That material is copied from or derived from the documents above and the
+vocabularies published with them. Copyright (c) World Wide Web Consortium. It
+stays under the W3C's own terms: https://www.w3.org/copyright/
+
+The W3C hasn't reviewed or endorsed these packages.
